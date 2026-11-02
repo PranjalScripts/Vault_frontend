@@ -252,7 +252,7 @@ export function AppLayout({
       router.replace("/");
     } catch (error) {
       console.error("❌ Logout error:", error);
-      showError({ title: "Could not sign out", message: "Vault could not clear this phone’s local reminders. Please try signing out again." });
+      showError({ title: "Could not sign out", message: "Vault could not clear this device’s local session. Please try signing out again." });
     }
   };
 

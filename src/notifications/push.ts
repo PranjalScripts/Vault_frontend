@@ -14,8 +14,8 @@ export async function pushRegistration(): Promise<Registration | null> {
   const raw = await SecureStore.getItemAsync(KEY);
   try { return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
-export async function disablePush(userInitiated = true) {
-  if (Platform.OS === 'web') return disableWebPush();
+export async function disablePush(userInitiated = true, authorization?: string) {
+  if (Platform.OS === 'web') return disableWebPush(authorization);
   if (userInitiated) {
     const user = await getAuthUser();
     const userId = String(user?._id || user?.id || '');
@@ -23,7 +23,11 @@ export async function disablePush(userInitiated = true) {
   }
   const registered = await pushRegistration();
   if (!registered) return;
-  const config = { timeout: 10000, __reminderSync: true };
+  const config = {
+    timeout: 10000,
+    __reminderSync: true,
+    ...(authorization ? { headers: { Authorization: authorization } } : {}),
+  };
   await API.delete(`/notifications/devices/${registered.id}`, config);
   await SecureStore.deleteItemAsync(KEY);
 }
@@ -39,12 +43,17 @@ export async function webPushRegistration(): Promise<Registration | null> {
     return parsed && /^[a-f\d]{24}$/i.test(parsed.id) && typeof parsed.userId === 'string' ? parsed : null;
   } catch { return null; }
 }
-async function disableWebPush() {
+async function disableWebPush(authorization?: string) {
   const registered = await webPushRegistration();
   const worker = await navigator.serviceWorker?.getRegistration('/');
   const subscription = await worker?.pushManager.getSubscription();
   await subscription?.unsubscribe();
-  if (registered) await API.delete(`/notifications/devices/${registered.id}`, { timeout: 10000 });
+  const config = {
+    timeout: 10000,
+    ...(authorization ? { __reminderSync: true } : {}),
+    ...(authorization ? { headers: { Authorization: authorization } } : {}),
+  };
+  if (registered) await API.delete(`/notifications/devices/${registered.id}`, config);
   localStorage.removeItem(webKey);
 }
 export async function webPushPermissionGranted() {
