@@ -7,7 +7,7 @@
     { "source": "/push-sw.js", "headers": [{ "key": "Service-Worker-Allowed", "value": "/" }, { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] }
   ],
   "devCommand": "npx expo start --web",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "rewrites": [
     {
       "source": "/:path*",
