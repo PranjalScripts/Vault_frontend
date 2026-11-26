@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vault",
     "slug": "vault",
-    "version": "1.0.10",
+    "version": "1.0.14",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "vault",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.pranjal.vault",
-      "versionCode": 11,
+      "versionCode": 15,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES"
       ],
