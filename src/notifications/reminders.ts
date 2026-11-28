@@ -14,12 +14,12 @@ export async function clearLocalReminders() {
   cleanup = (async () => {
     const notifications = loadNotifications();
     const scheduled = await notifications.getAllScheduledNotificationsAsync();
-    await Promise.all(scheduled.filter(item => item.identifier.startsWith(PREFIX)).map(item => notifications.cancelScheduledNotificationAsync(item.identifier)));
+    await Promise.all(scheduled.filter(item => typeof item.identifier === 'string' && item.identifier.startsWith(PREFIX)).map(item => notifications.cancelScheduledNotificationAsync(item.identifier)));
     const presented = await notifications.getPresentedNotificationsAsync();
-    await Promise.all(presented.filter(item => item.request.identifier.startsWith(PREFIX)).map(item => notifications.dismissNotificationAsync(item.request.identifier)));
+    await Promise.all(presented.filter(item => typeof item.request?.identifier === 'string' && item.request.identifier.startsWith(PREFIX)).map(item => notifications.dismissNotificationAsync(item.request.identifier)));
     // Keep a remote notification tap available for cold-start navigation.
     const response = notifications.getLastNotificationResponse();
-    if (response?.notification.request.identifier.startsWith(PREFIX)) notifications.clearLastNotificationResponse();
+    if (typeof response?.notification?.request?.identifier === 'string' && response.notification.request.identifier.startsWith(PREFIX)) notifications.clearLastNotificationResponse();
   })().finally(() => { cleanup = null; });
   return cleanup;
 }
